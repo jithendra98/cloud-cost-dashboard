@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum Service {
+  EC2
+  S3
+  LAMBDA
+  RDS
+  CLOUDFRONT
+}
+
+enum Status {
+  ACTIVE
+  STOPPED
+  TERMINATED
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model CloudResource {
+  id          Int      @id @default(autoincrement())
+  service     Service
+  name        String
+  region      String   @default("us-east-1")
+  usageHours  Float    @default(0) @map("usage_hours")
+  storageGB   Float    @default(0) @map("storage_gb")
+  requests    Int      @default(0)
+  costPerUnit Float    @map("cost_per_unit")
+  status      Status   @default(ACTIVE)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("cloud_resources")
+}
